@@ -1,0 +1,12 @@
+{
+  "name": "Generate API Documentation",
+  "description": "Generate comprehensive API documentation from backend routes",
+  "trigger": {
+    "type": "manual"
+  },
+  "action": {
+    "type": "sendMessage",
+    "message": "Please generate comprehensive API documentation by:\n1. Scanning all route files in backend/src/api/routes/\n2. Extracting endpoint definitions, methods, parameters, and responses\n3. Creating an API_DOCUMENTATION.md file with:\n   - Endpoint list organized by feature\n   - Request/response examples\n   - Authentication requirements\n   - Error codes and messages\n4. Include curl examples for each endpoint"
+  },
+  "enabled": true
+}

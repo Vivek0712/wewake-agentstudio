@@ -1,0 +1,641 @@
+# Agent as Tools Pattern - Implementation Guide
+
+## Overview
+
+The **Agent as Tools** pattern allows you to build sophisticated multi-agent systems where:
+- One **orchestrator agent** coordinates the workflow
+- Multiple **specialized agents** act as intelligent tools
+- Each specialized agent is wrapped in a `@tool` function
+- The orchestrator decides which tool (agent) to use based on the query
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    User Input                           │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ▼
+┌─────────────────────────────────────────────────────────┐
+│              Orchestrator Agent                         │
+│  • Analyzes user query                                  │
+│  • Decides which tool agent to use                      │
+│  • Can use multiple agents in sequence                  │
+│  • Synthesizes final response                           │
+└────────┬────────────────────────────┬───────────────────┘
+         │                            │
+         ▼                            ▼
+┌────────────────────┐      ┌────────────────────┐
+│  Math Assistant    │      │ Language Assistant │
+│  @tool function    │      │  @tool function    │
+│        │           │      │        │           │
+│        ▼           │      │        ▼           │
+│  Math Agent        │      │  Language Agent    │
+│  (specialized)     │      │  (specialized)     │
+└────────────────────┘      └────────────────────┘
+```
+
+## Step-by-Step Implementation
+
+### Step 1: Create Workflow with Agent as Tools Topology
+
+**Frontend (User Action):**
+1. User clicks "Create Workflow"
+2. Enters workflow name: "Teacher Assistant"
+3. Selects workflow type: "Multi-Agent"
+4. Selects topology: "Agent as Tools"
+
+**Backend (Automatic):**
+```python
+# Workflow created with topology
+workflow = {
+    "name": "Teacher Assistant",
+    "type": "multi_agent",
+    "configuration": {
+        "topology": "agent-as-tools",
+        "agents": [],
+        "connections": [],
+        "settings": {}
+    }
+}
+```
+
+### Step 2: Add Orchestrator Agent (First Agent)
+
+**Frontend:**
+- Opens Agent Builder automatically for first agent
+- Suggests name: "Teacher Assistant Orchestrator"
+- User configures orchestrator:
+  - System prompt
+  - Model settings
+  - Optional custom tools
+
+**What Makes It an Orchestrator:**
+```python
+# The orchestrator agent has special characteristics:
+orchestrator = Agent(
+    system_prompt="""You are an orchestrator that coordinates specialized teaching assistants.
+    
+    You have access to:
+    - Math Assistant: For mathematics, calculations, and problem-solving
+    - Language Assistant: For language learning, translation, grammar
+    - Science Assistant: For science concepts and explanations
+    
+    When a user asks a question:
+    1. Analyze what domain it belongs to
+    2. Route to the appropriate assistant
+    3. If multiple domains, coordinate between assistants
+    4. Provide a comprehensive final answer
+    """,
+    callback_handler=None,  # ⚠️ Important: Suppresses intermediate output
+    tools=[math_assistant, language_assistant, science_assistant],
+    model=model
+)
+```
+
+### Step 3: Add Specialized Agents (Tool Agents)
+
+**Frontend:**
+- User clicks "Add Agent" in workflow
+- Agent Builder suggests name: "Math Assistant", "Language Assistant", etc.
+- User configures each specialized agent with:
+  - Domain-specific system prompt
+  - Domain-specific tools (e.g., calculator for math)
+  - Model settings
+
+**Example Specialized Agent:**
+```python
+# Math Agent - focused on mathematics
+math_agent = Agent(
+    system_prompt="""You are a specialized mathematics assistant.
+    
+    Your expertise:
+    - Solving mathematical problems step-by-step
+    - Explaining mathematical concepts clearly
+    - Using the calculator tool for computations
+    
+    Always:
+    - Show your work
+    - Explain reasoning
+    - Verify calculations
+    """,
+    tools=[calculator],  # Domain-specific tool
+    model=model
+)
+```
+
+### Step 4: Code Generation
+
+When user clicks "Download Code", the backend generates a unified project structure:
+
+#### Generated Project Structure
+
+```
+teacher_assistant/
+├── agents/
+│   ├── __init__.py
+│   ├── teacher_orchestrator.py      # Orchestrator agent
+│   ├── math_assistant.py            # Specialized agent 1
+│   ├── language_assistant.py        # Specialized agent 2
+│   └── science_assistant.py         # Specialized agent 3
+├── tools/
+│   ├── __init__.py
+│   └── tools.py                     # Wrapper functions
+├── utils/
+│   ├── __init__.py
+│   ├── mcp_utils.py
+│   └── memory_utils.py
+├── main.py                           # Entry point
+├── requirements.txt
+├── .env
+└── README.md
+```
+
+#### Generated Code Breakdown
+
+**1. Orchestrator Agent (`agents/teacher_orchestrator.py`):**
+
+```python
+"""
+Teacher Orchestrator - Main coordinating agent
+Generated by WeWake Agent Studio
+"""
+
+import os
+from strands import Agent
+from strands.models import BedrockModel
+from dotenv import load_dotenv
+
+# Import wrapper tools (not the agents directly!)
+from tools.tools import math_assistant, language_assistant, science_assistant
+
+load_dotenv()
+
+# Model configuration
+model = BedrockModel(
+    model_id="us.anthropic.claude-3-7-sonnet-20250219-v1:0",
+    region_name="us-east-1",
+    temperature=0.3,
+    max_tokens=4096
+)
+
+# Create orchestrator with tool agents
+teacher_orchestrator_agent = Agent(
+    system_prompt="""You coordinate specialized teaching assistants...""",
+    callback_handler=None,  # Suppress intermediate output
+    tools=[math_assistant, language_assistant, science_assistant],
+    model=model,
+    name="Teacher Orchestrator"
+)
+```
+
+**2. Specialized Agent (`agents/math_assistant.py`):**
+
+```python
+"""
+Math Assistant - Specialized mathematics agent
+Generated by WeWake Agent Studio
+"""
+
+import os
+from strands import Agent
+from strands.models import BedrockModel
+from strands_tools import calculator
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# Model configuration
+model = BedrockModel(
+    model_id="us.anthropic.claude-3-7-sonnet-20250219-v1:0",
+    region_name="us-east-1",
+    temperature=0.2,
+    max_tokens=4096
+)
+
+# Create specialized math agent
+math_agent = Agent(
+    system_prompt="""You specialize in mathematics...""",
+    tools=[calculator],
+    model=model,
+    name="Math Assistant"
+)
+```
+
+**3. Wrapper Tools (`tools/tools.py`):**
+
+This is the **key component** that wraps specialized agents as tools:
+
+```python
+"""
+Tools for Agent as Tools Pattern
+Generated by WeWake Agent Studio
+"""
+
+from strands import tool
+
+@tool
+def math_assistant(query: str) -> str:
+    """
+    Process and respond to math-related queries using a specialized math agent.
+    
+    Use this tool when the user asks about:
+    - Mathematics, calculations, equations
+    - Problem-solving in math
+    - Mathematical concepts and explanations
+    
+    Args:
+        query: The math-related query to process
+        
+    Returns:
+        The response from the math assistant
+    """
+    try:
+        print("🔀 Routed to Math Assistant")
+        
+        # Import the specialized agent
+        from agents.math_assistant import math_agent
+        
+        # Format the query
+        formatted_query = f"Please solve the following mathematical problem: {query}"
+        
+        # Call the specialized agent
+        response = math_agent(formatted_query)
+        
+        # Extract response text
+        if hasattr(response, 'message'):
+            return response.message
+        elif isinstance(response, dict) and 'message' in response:
+            return response['message']
+        else:
+            return str(response)
+            
+    except Exception as e:
+        return f"Error processing math query: {str(e)}"
+
+
+@tool
+def language_assistant(query: str) -> str:
+    """
+    Process language learning and translation queries.
+    
+    Use this tool for:
+    - Language translation
+    - Grammar questions
+    - Vocabulary and definitions
+    - Language learning tips
+    
+    Args:
+        query: The language-related query
+        
+    Returns:
+        Response from language assistant
+    """
+    try:
+        print("🔀 Routed to Language Assistant")
+        from agents.language_assistant import language_agent
+        response = language_agent(query)
+        
+        if hasattr(response, 'message'):
+            return response.message
+        return str(response)
+    except Exception as e:
+        return f"Error: {str(e)}"
+
+
+@tool
+def science_assistant(query: str) -> str:
+    """
+    Answer science-related questions.
+    
+    Use this tool for:
+    - Physics, chemistry, biology concepts
+    - Scientific explanations
+    - Experimental procedures
+    
+    Args:
+        query: The science query
+        
+    Returns:
+        Response from science assistant
+    """
+    try:
+        print("🔀 Routed to Science Assistant")
+        from agents.science_assistant import science_agent
+        response = science_agent(query)
+        
+        if hasattr(response, 'message'):
+            return response.message
+        return str(response)
+    except Exception as e:
+        return f"Error: {str(e)}"
+```
+
+**4. Main Entry Point (`main.py`):**
+
+```python
+"""
+Teacher Assistant - Agent as Tools Pattern
+Generated by WeWake Agent Studio
+"""
+
+import asyncio
+import os
+from dotenv import load_dotenv
+
+# Suppress OpenTelemetry warnings
+os.environ.setdefault('OTEL_LOG_LEVEL', 'ERROR')
+os.environ.setdefault('OTEL_METRICS_EXPORTER', 'none')
+
+load_dotenv()
+
+# Import orchestrator (which has access to tool agents)
+from agents.teacher_orchestrator import teacher_orchestrator_agent
+
+async def main():
+    """Main entry point for Agent as Tools workflow"""
+    print("🚀 Starting Teacher Assistant (Agent as Tools Pattern)")
+    print("🤖 Orchestrator: Ready with specialized assistants")
+    print("💡 Type 'exit' to quit")
+    print("=" * 60)
+    
+    while True:
+        try:
+            user_input = input("👤 You: ")
+            
+            if user_input.lower() in ['exit', 'quit', 'bye']:
+                print("👋 Goodbye!")
+                break
+                
+            if not user_input.strip():
+                continue
+            
+            print("🤖 Orchestrator is thinking...")
+            
+            # Orchestrator processes query (may delegate to tool agents)
+            response = teacher_orchestrator_agent(user_input)
+            
+            # Display response
+            if hasattr(response, 'message'):
+                print(f"\n🎓 Teacher: {response.message}\n")
+            else:
+                print(f"\n🎓 Teacher: {str(response)}\n")
+            
+            print("-" * 40)
+            
+        except KeyboardInterrupt:
+            print("\n👋 Goodbye!")
+            break
+        except Exception as e:
+            print(f"❌ Error: {str(e)}")
+            print("Please try again.\n")
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+## Execution Flow
+
+### Example User Interaction
+
+**User Query:** "What is the square root of 144, and how do you say 'twelve' in Spanish?"
+
+**Flow:**
+
+1. **User → Orchestrator:**
+   ```
+   Input: "What is the square root of 144, and how do you say 'twelve' in Spanish?"
+   ```
+
+2. **Orchestrator Analysis:**
+   ```python
+   # Orchestrator thinks:
+   # "This query has two parts:
+   #  1. Math: square root calculation
+   #  2. Language: Spanish translation
+   # I need to use both math_assistant and language_assistant"
+   ```
+
+3. **Orchestrator → Math Assistant:**
+   ```python
+   # Orchestrator calls math_assistant tool
+   print("🔀 Routed to Math Assistant")
+   math_response = math_assistant("What is the square root of 144?")
+   # Returns: "The square root of 144 is 12."
+   ```
+
+4. **Orchestrator → Language Assistant:**
+   ```python
+   # Orchestrator calls language_assistant tool
+   print("🔀 Routed to Language Assistant")
+   lang_response = language_assistant("How do you say 'twelve' in Spanish?")
+   # Returns: "'Twelve' in Spanish is 'doce'."
+   ```
+
+5. **Orchestrator → User:**
+   ```
+   Output: "The square root of 144 is 12. In Spanish, 'twelve' is 'doce'."
+   ```
+
+## Backend Code Generator
+
+The backend automatically generates this structure when topology is "agent-as-tools":
+
+```python
+# backend/src/services/strands_code_generator_v2.py
+
+def _generate_agent_as_tools_workflow(self, workflow_config, is_public=False):
+    """Generate Agent as Tools workflow"""
+    files = {}
+    
+    # 1. Separate orchestrator from specialized agents
+    orchestrator_config = workflow_config.agents[0]  # First agent
+    specialized_agents = workflow_config.agents[1:]   # Rest are tools
+    
+    # 2. Generate all agents in agents/ directory
+    for index, agent_config in enumerate(workflow_config.agents):
+        agent_name = sanitize_module_name(agent_config.name)
+        agent_code = generate_agent_file(agent_config, agent_name)
+        files[f'agents/{agent_name}.py'] = agent_code
+    
+    # 3. Generate tools/tools.py with wrapper functions
+    files['tools/tools.py'] = self._generate_agent_as_tools_tools_file(
+        orchestrator_config,
+        specialized_agents,
+        is_public
+    )
+    
+    # 4. Generate main.py with orchestration logic
+    files['main.py'] = multi_agent_template.generate_agent_as_tools_main(
+        workflow_config.to_dict()
+    )
+    
+    # 5. Generate supporting files
+    files['requirements.txt'] = self._generate_workflow_requirements(workflow_config)
+    files['.env'] = self._generate_workflow_env(workflow_config, is_public)
+    files['utils/mcp_utils.py'] = self._generate_mcp_utils()
+    
+    return files
+```
+
+## Key Design Decisions
+
+### 1. Why Wrapper Functions?
+
+Instead of importing agents directly into orchestrator:
+
+❌ **Bad Approach:**
+```python
+# Don't do this
+from agents.math_assistant import math_agent
+from agents.language_assistant import language_agent
+
+orchestrator = Agent(
+    tools=[math_agent, language_agent]  # Agents aren't tools!
+)
+```
+
+✅ **Correct Approach:**
+```python
+# Wrap agents in @tool functions
+from tools.tools import math_assistant, language_assistant
+
+orchestrator = Agent(
+    tools=[math_assistant, language_assistant]  # Now they're tools!
+)
+```
+
+**Benefits:**
+- Agents become proper Strands tools with clear interfaces
+- Better error handling and logging
+- Clear routing messages ("Routed to Math Assistant")
+- Consistent tool calling semantics
+
+### 2. Why callback_handler=None?
+
+```python
+orchestrator = Agent(
+    callback_handler=None,  # Suppress intermediate output
+    ...
+)
+```
+
+**Without this:**
+```
+🤖 Orchestrator is thinking...
+🔄 Thinking about routing...
+🔧 USING TOOL: math_assistant
+🔄 Math Assistant is thinking...
+🧮 Calculating...
+The answer is 12
+🔄 Back to orchestrator...
+Final answer: The square root is 12
+```
+
+**With callback_handler=None:**
+```
+🤖 Orchestrator is thinking...
+🔀 Routed to Math Assistant
+The answer is 12
+```
+
+Much cleaner output!
+
+### 3. Why All Agents in One Directory?
+
+**Benefits:**
+- Simpler structure
+- Easy to navigate
+- No nested dependencies
+- Single requirements.txt
+- Clear separation: `agents/` = implementations, `tools/` = wrappers
+
+## Frontend Integration
+
+The frontend doesn't need any special handling:
+
+1. User creates "agent-as-tools" workflow
+2. User adds agents through Agent Builder (first one becomes orchestrator)
+3. Download code → backend handles everything
+4. Generated code is ready to run!
+
+## Testing the Generated Code
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Configure environment
+cp .env.example .env
+# Edit .env with AWS credentials
+
+# 3. Run locally
+python main.py
+
+# 4. Or use AgentCore
+agentcore launch --local
+```
+
+## Example Session
+
+```bash
+$ python main.py
+
+🚀 Starting Teacher Assistant (Agent as Tools Pattern)
+🤖 Orchestrator: Ready with specialized assistants
+💡 Type 'exit' to quit
+============================================================
+
+👤 You: What's 25 squared?
+
+🤖 Orchestrator is thinking...
+🔀 Routed to Math Assistant
+
+🎓 Teacher: 25 squared is 625. This is calculated as 25 × 25 = 625.
+
+----------------------------------------
+
+👤 You: How do you say "hello" in French?
+
+🤖 Orchestrator is thinking...
+🔀 Routed to Language Assistant
+
+🎓 Teacher: "Hello" in French is "Bonjour" (pronounced: bon-ZHOOR).
+
+----------------------------------------
+
+👤 You: What is photosynthesis?
+
+🤖 Orchestrator is thinking...
+🔀 Routed to Science Assistant
+
+🎓 Teacher: Photosynthesis is the process by which plants convert light energy 
+into chemical energy, creating glucose from carbon dioxide and water...
+
+----------------------------------------
+```
+
+## Advantages of This Implementation
+
+1. **Clean Architecture**: Clear separation of concerns
+2. **Reusable Agents**: Each agent can be tested independently
+3. **Easy to Extend**: Add new specialized agents easily
+4. **Production Ready**: Includes error handling, logging, env management
+5. **Consistent Structure**: Same pattern for all multi-agent workflows
+6. **Good UX**: Clear routing messages, clean output
+7. **Strands Best Practices**: Follows official documentation patterns
+
+## Summary
+
+The Agent as Tools pattern in WeWake Agent Studio:
+
+- ✅ First agent = Orchestrator (coordinates)
+- ✅ Additional agents = Specialized tools
+- ✅ Each specialized agent wrapped in @tool function
+- ✅ Unified project structure (agents/, tools/, utils/)
+- ✅ Automatic code generation
+- ✅ Ready for local testing and AgentCore deployment
+- ✅ Follows Strands documentation patterns exactly
+
+This implementation makes it simple to build sophisticated multi-agent systems where agents serve as intelligent, specialized tools for a coordinating orchestrator!
+

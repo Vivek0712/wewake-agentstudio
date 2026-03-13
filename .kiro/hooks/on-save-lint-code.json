@@ -1,0 +1,13 @@
+{
+  "name": "Lint Code on Save",
+  "description": "Run linting checks when code files are saved to maintain code quality",
+  "trigger": {
+    "type": "onFileSave",
+    "filePattern": "**/*.{py,js,jsx}"
+  },
+  "action": {
+    "type": "sendMessage",
+    "message": "Code file saved at {{filePath}}. Please run linting checks: For Python files, run 'flake8 {{filePath}}' or 'pylint {{filePath}}'. For JavaScript files, run 'eslint {{filePath}}'. Report any issues found and suggest fixes."
+  },
+  "enabled": false
+}

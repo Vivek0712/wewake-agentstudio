@@ -1,0 +1,12 @@
+{
+  "name": "Spell Check Documentation",
+  "description": "Manually triggered spell and grammar check for markdown documentation",
+  "trigger": {
+    "type": "manual"
+  },
+  "action": {
+    "type": "sendMessage",
+    "message": "Please review all markdown files in the specs/ directory for:\n1. Spelling errors\n2. Grammar issues\n3. Consistency in terminology\n4. Proper formatting\n5. Broken links\nProvide a summary of issues found and suggest corrections."
+  },
+  "enabled": true
+}

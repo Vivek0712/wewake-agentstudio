@@ -1,0 +1,12 @@
+{
+  "name": "Log Metrics After Execution",
+  "description": "Log performance metrics after completing agent tasks",
+  "trigger": {
+    "type": "onAgentExecutionComplete"
+  },
+  "action": {
+    "type": "sendMessage",
+    "message": "Agent execution completed. Please log the following metrics:\n1. Total execution time\n2. Number of tool calls made\n3. Total tokens used\n4. Any errors encountered\n5. Files modified\nStore these metrics in a session log for later analysis."
+  },
+  "enabled": false
+}

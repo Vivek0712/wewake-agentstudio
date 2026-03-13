@@ -1,0 +1,37 @@
+
+# Fix for marketplace_routes.py workflow creation
+# Lines ~600-735 need the following changes:
+
+# OLD CODE (lines ~600):
+            workflow_type = 'workflow'
+            flow_type = 'multi_agent'
+
+# NEW CODE:
+            workflow_type = 'multi_agent'  # Use explicit type
+            flow_type = 'multi-agent'      # Use correct flow type format
+
+# OLD CODE (lines ~600):
+            agents = reconstructed_agents
+            workflow_type = 'workflow'
+            flow_type = 'multi_agent'
+
+# NEW CODE:
+            agents = reconstructed_agents
+            workflow_type = 'multi_agent'  # Use explicit type
+            flow_type = 'multi-agent'      # Use correct flow type format
+
+# ADDITIONAL FIX - Add topology for multi-agent workflows:
+            workflow_data = {
+                'name': f"{marketplace_item.get('name')} (Clone)",
+                'description': marketplace_item.get('description', ''),
+                'status': 'draft',
+                'type': workflow_type,
+                'configuration': {
+                    'flowType': flow_type,
+                    'topology': 'agent-as-tools' if workflow_type == 'multi_agent' else None,  # Add topology
+                    'agents': agents,
+                    'connections': [],
+                    'settings': {}
+                },
+                'agent_builder_state': agent_builder_state
+            }

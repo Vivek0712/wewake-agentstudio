@@ -1,0 +1,25 @@
+/* Reset default React styles that might conflict with Tailwind */
+.App {
+  /* Remove default text-align that could conflict with Tailwind */
+}
+
+/* Keep only essential animations and remove conflicting background/layout styles */
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+@keyframes App-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Ensure Tailwind has priority over any remaining styles */
+* {
+  box-sizing: border-box;
+}

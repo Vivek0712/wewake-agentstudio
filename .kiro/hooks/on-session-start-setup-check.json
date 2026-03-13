@@ -1,0 +1,12 @@
+{
+  "name": "Environment Setup Check",
+  "description": "Check development environment setup when starting a new session",
+  "trigger": {
+    "type": "onSessionStart"
+  },
+  "action": {
+    "type": "sendMessage",
+    "message": "New development session started. Please verify the environment setup:\n1. Check if backend/.env exists with required AWS credentials\n2. Check if frontend/.env exists with REACT_APP_API_URL\n3. Verify Python virtual environment is activated\n4. Check if node_modules are installed in frontend\n5. Verify DynamoDB tables exist (dev-agentic-workflows, user-leads, marketplace-items, user_library)\n6. Report any missing setup and provide instructions to fix."
+  },
+  "enabled": true
+}

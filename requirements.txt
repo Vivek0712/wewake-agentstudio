@@ -1,0 +1,26 @@
+# RSS Summarizer Agent Dependencies
+# Core Strands dependencies
+strands>=1.0.0
+boto3>=1.26.0
+botocore>=1.29.0
+
+# RSS and web scraping dependencies
+feedparser>=6.0.0
+beautifulsoup4>=4.12.0
+requests>=2.28.0
+
+# Async and web framework dependencies
+asyncio-mqtt>=0.11.0
+websockets>=10.0
+aiohttp>=3.8.0
+
+# Environment and configuration
+python-dotenv>=0.19.0
+
+# Optional: For enhanced content extraction
+lxml>=4.9.0
+html5lib>=1.1
+
+# Optional: For better text processing
+nltk>=3.8.0
+textblob>=0.17.0 

@@ -1,0 +1,13 @@
+{
+  "name": "Run Tests on Save",
+  "description": "Automatically run relevant tests when Python or JavaScript files are saved",
+  "trigger": {
+    "type": "onFileSave",
+    "filePattern": "**/*.{py,js,jsx}"
+  },
+  "action": {
+    "type": "sendMessage",
+    "message": "A file was just saved at {{filePath}}. Please run the relevant tests for this file. For Python files in the backend, run pytest. For JavaScript files in the frontend, run npm test. Only run tests related to the changed file to keep feedback fast."
+  },
+  "enabled": true
+}
